@@ -1,34 +1,62 @@
 
-make_placement <- function(fleet_size, stations, weights = NULL) {
-  stations <- as.character(stations)
-  # determining even vs demand-based situations
-  if (is.null(weights)) {
-    weights <- rep(1, length(stations))
-  }
-  if (length(weights) != length(stations)) {
-    stop("must have one weight per station exactly")
-  }
-  if (any(weights < 0) | sum(weights) <= 0) {
-    stop("weights cannot be negative")
-  }
+allocation_demand <- function(allocation, rates, window_start, window_end) {
   
-  allocation <- round(fleet_size * weights / sum(weights))
+  #Simulating arrivals
+arrivals <-  simulate_arrivals(rates, window_start, window_end)
   
-  # in case of rounding error, adjust total to original fleet size
-  # take a bike from the fullest station
-  while(sum(allocation) > fleet_size) {
-    i <- which.max(allocation)
-    allocation[i] <- allocation[i] - 1
+  #Number of bikes remaining
+  bikes_left <- allocation
+  
+  
+  #Number of customers served
+  customers_served <- 0
+   #Determining where bikes are needed
+  bikes_needed <- tibble( station = unique(arrivals$origin),
+                          needed_bikes = 0)
+ 
+  #Evaluating based on arrivals
+  for (i in seq_len(nrow(arrivals))) {
+    #Evaluating current trip
+     current_origin <-  arrivals$origin[i]
+     
+     #Curernt destination
+     current_destination <- arrivals$destination[i]
+     
+     
+  
+     #Determining amount of bikes left
+     if (bikes_left[current_origin] > 0) {
+       #Less bikes at origin
+      bikes_left[current_origin]<- bikes_left[current_origin] - 1
+      #More bikes at destination
+      bikes_left[current_destination] <- bikes_left[current_destination] + 1
+      #Successfully served customer!
+      customers_served <- customers_served + 1
+    } else {
+      
+      #Station being evaluated
+      station_eval <- bikes_needed$station == current_origin
+      #Updating bike counter
+      bikes_needed$needed_bikes[station_eval]<- bikes_needed$needed_bikes[station_eval] + 1
+      
+    } 
+     
   }
-  #give a bike to station w/ highest demand
-    while(sum(allocation) < fleet_size) {
-    i <- which.max(weights)
-    allocation[i] <- allocation[i] + 1
-    }
+    
+    
+    #Creating table
+   # evaluation <- tibble( demand = nrow(arrivals), 
+                          #customers_served, 
+                         # customers_unserved_prop = (1- customers_serve/demand))
+            
+   demand_per_station <-  arrivals %>%
+       group_by(origin) %>%
+        summarize (demand = n())
+   
+   bikes_needed <- left_join(bikes_needed, demand_per_station, by = c("station" = "origin"))
+     
+ #Returning evaluation dataframe                         
+ return(bikes_needed)
   
-  allocation <- as.integer(allocation)
-  names(allocations) <- stations
-  allocation
+  
 }
-
-# need to add tests, etc.
