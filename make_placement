@@ -1,4 +1,19 @@
 
+#' Forming bike placement per station based on fleetsize and weight
+#'
+#' @param fleet_size A positive integer quantity that describes the amount of bikes 
+#' that are usable
+#' @param stations A vector listing each  distinct stations.
+#' 
+#' @param weights A numeric vector containing positive weights per station to 
+#' apply to fleet placement
+#'
+#' @return A named integer vector corresponding to each station.
+#' 
+#' @examples
+#' make_placement(5, c("A", "B"), weights = c(1, 0))
+
+
 make_placement <- function(fleet_size, stations, weights = NULL) {
   stations <- as.character(stations)
   # determining even vs demand-based situations
@@ -10,6 +25,10 @@ make_placement <- function(fleet_size, stations, weights = NULL) {
   }
   if (any(weights < 0) | sum(weights) <= 0) {
     stop("weights cannot be negative")
+  }
+  
+  if (!is.numeric(fleet_size)) {
+    stop("fleet size must be numeric")
   }
   
   allocation <- round(fleet_size * weights / sum(weights))
@@ -27,7 +46,9 @@ make_placement <- function(fleet_size, stations, weights = NULL) {
     }
   
   allocation <- as.integer(allocation)
-  names(allocations) <- stations
+  
+  #naming stations
+  names(allocation) <- stations
   allocation
 }
 
