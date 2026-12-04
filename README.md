@@ -13,3 +13,13 @@ Original bike-share data should include observations for each trip taken,
 with information detailing origin, destination, start time, end time, and the 
 customer type.
 
+
+bike_functions.R contains the necessary functions to estimate arrival rates,
+simulate arrivals, make bike placements, evaluate user demands, and furtherly
+compare different placements of bikes. The functions, estimate_arrival_rates and
+simulate_arrivals, are sourced from Audrey Su under her posted solutions. 
+
+
+
+Packages dplyr and ggplot2 are used. 
+
