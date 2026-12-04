@@ -2,7 +2,8 @@
 #'
 #' @param fleet_size A positive integer quantity that describes the amount of bikes 
 #' that are usable
-#' @param stations A vector listing each  distinct stations.
+#' @param stations A vector listing each distinct station within bikeshare
+#' network.
 #' 
 #' @param weights A numeric vector containing positive weights per station to 
 #' apply to fleet placement
