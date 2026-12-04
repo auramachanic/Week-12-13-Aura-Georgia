@@ -1,3 +1,5 @@
+#Wait I'm getting a bit confused by the names but I don't think we really need this one right?
+# If we're making the placement and then evaluating it I think those get it done?
 
 allocation_demand <- function(allocation, rates, window_start, window_end) {
   

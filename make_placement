@@ -1,0 +1,42 @@
+
+make_placement <- function(fleet_size, stations, weights = NULL) {
+  stations <- as.character(stations)
+  # determining even vs demand-based situations
+  if (is.null(weights)) {
+    weights <- rep(1, length(stations))
+  }
+  if (length(weights) != length(stations)) {
+    stop("must have one weight per station exactly")
+  }
+  if (any(weights < 0) | sum(weights) <= 0) {
+    stop("weights cannot be negative")
+  }
+  
+  allocation <- round(fleet_size * weights / sum(weights))
+  
+  # in case of rounding error, adjust total to original fleet size
+  # take a bike from the fullest station
+  while(sum(allocation) > fleet_size) {
+    i <- which.max(allocation)
+    allocation[i] <- allocation[i] - 1
+  }
+  #give a bike to station w/ highest demand
+    while(sum(allocation) < fleet_size) {
+    i <- which.max(weights)
+    allocation[i] <- allocation[i] + 1
+    }
+  
+  allocation <- as.integer(allocation)
+  names(allocations) <- stations
+  allocation
+}
+
+# checks
+
+p <- make_placement(10, c("A", "B", "C"))
+testthat::expect_equal(sum(p), 10)
+testthat::expect_equal(names(p), c("A", "B", "C"))
+
+p <- make_placement(5, c("A", "B"), weights = c(1, 0))
+testthat::expect_true(all(p >= 0))
+testthat::expect_error(make_placement(5, c("A", "B"), weights = c(-1, 2)))
