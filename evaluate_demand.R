@@ -1,13 +1,18 @@
-
-#Still need to add tests but this seems to be working alright as a start!
-#Bc of the tests already in estimate and simulate functions idk how many tests
-#we need for those inputs, but ik probably
-
-# Wait ok I made some slight updates so that this takes in a df of arrivals
-# and then doesn't simulate arrivals inside of it that way
-# And then I think that covers the job of allocation_demand as well but I kept
-# it saved also in case? 
-
+#' Evaluate a bike placement based on a group of requests
+#' 
+#' @description Takes a starting placement of bikes and iterates through a table of requests in order to count how many can be served. 
+#' A request is considered to be served if the origin station in question has at least one bike, in which case it would instantaeneously move to 
+#' the destination station. If there is not at least one bike, the request is counted as unserved.
+#' 
+#' @param allocation Vector (with names) of starting bikes per station; for example, c(A = 3, B = 0). Names represent the names of stations. 
+#' This is typically accessed via the output og make_placement.
+#' @param arrivals Data frame of customer requests with character columns origin and destination, ordered by time. 
+#' This is typically accessed via the output of simulate_arrivals.
+#' 
+#' @return A list with three elements: evaluation, a one-row tibble with total requests, customers served/unserved, and the proportion of 
+#' customers unserved; bikes_needed, a tibble with one row per station in allocation and including needed_bikes (unserved requests from 
+#' that origin station) and demand (number of total requests that started there); and final_inventory, a vector (with names) of the
+#'  number of bikes at each station after the final request.
 
 evaluate_demand <- function(allocation, arrivals) {
   

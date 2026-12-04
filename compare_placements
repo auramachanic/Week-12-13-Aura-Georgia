@@ -1,0 +1,27 @@
+compare_placements <- function(placement_a, placement_b, rates, n_days,
+                               day_start = "2022-02-23 00:00:00",
+                               day_end = "2022-02-24 00:00:00") {
+  # create empty df shell
+  df <- data.frame(day = seq_len(n_days), demand = NA,
+                    served_a = NA, served_b = NA)
+  # iterate through each day simulated
+  for (d in seq_len(n_days)) {
+    
+    requests <- simulate_arrivals(rates, day_start, day_end)
+    df$demand[d] <- nrow(requests)
+    # calculate the customers served for each placement
+    df$served_a[d] <- evaluate_demand(placement_a, requests)$evaluation$customers_served
+    df$served_b[d] <- evaluate_demand(placement_b, requests)$evaluation$customers_served
+  }
+  # find the difference
+  df$placement_diff <- df$served_b - df$served_a
+  df
+}
+
+# tests
+two_rates <- data.frame(origin = c(rep("A", 24), rep("B", 24)), destination = c(rep("B", 24), rep("A", 24)),
+                  hour = rep(0:23, 2), rate = 1)
+placement <- c(A = 2, B = 2)
+comp <- compare_placements(placement, placement, two_rates, n_days = 5)
+testthat::expect_equal(nrow(comp), 5)
+testthat::expect_true(all(comp$placement_diff == 0))  
