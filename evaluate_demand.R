@@ -4,15 +4,20 @@
 #' A request is considered to be served if the origin station in question has at least one bike, in which case it would instantaeneously move to 
 #' the destination station. If there is not at least one bike, the request is counted as unserved.
 #' 
-#' @param allocation Vector (with names) of starting bikes per station; for example, c(A = 3, B = 0). Names represent the names of stations. 
+#' @param allocation Vector of starting bikes per station; for example, c(A = 3, B = 0). Names represent the names of stations. 
 #' This is typically accessed via the output og make_placement.
 #' @param arrivals Data frame of customer requests with character columns origin and destination, ordered by time. 
 #' This is typically accessed via the output of simulate_arrivals.
 #' 
 #' @return A list with three elements: evaluation, a one-row tibble with total requests, customers served/unserved, and the proportion of 
 #' customers unserved; bikes_needed, a tibble with one row per station in allocation and including needed_bikes (unserved requests from 
-#' that origin station) and demand (number of total requests that started there); and final_inventory, a vector (with names) of the
+#' that origin station) and demand (number of total requests that started there); and final_inventory, a vector of the
 #'  number of bikes at each station after the final request.
+#'  
+#'  @examples 
+#' alloc <- c(A = 1, B = 0)
+#' request <- data.frame(origin = c("A", "A", "B"), destination = c("B", "B", "B"))
+#' evaluate_demand(alloc, request)
 
 evaluate_demand <- function(allocation, arrivals) {
   
