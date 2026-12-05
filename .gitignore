@@ -1,5 +1,8 @@
-# Local data and R session files
+# Local data downloads
 /Data/
+/data/
+/course_files_export/
+# R session files
 .Rhistory
 .RData
 .Rproj.user/
