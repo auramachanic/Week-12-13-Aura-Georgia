@@ -19,7 +19,7 @@ simulate arrivals, make bike placements, evaluate user demands, and furtherly
 compare different placements of bikes. The functions, estimate_arrival_rates and
 simulate_arrivals, are sourced from Audrey Su under her posted solutions. 
 
+Results offers an example of utilizing these functions from Citibike data. 
 
-
-Packages dplyr and ggplot2 are used. 
+Packages dplyr, ggplot2, gtsummary, lubridate, tidyr, and gt are used.
 
